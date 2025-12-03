@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Карты Таро</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --dark-bg: #0f0b1e;
+            --card-bg: #1a142e;
+            --gold: #d4af37;
+            --purple: #8a2be2;
+            --text-light: #f5f1e6;
+            --text-muted: #aaa5b8;
+            --success: #4CAF50;
+            --warning: #ff9800;
+        }
+
+        body {
+            font-family: 'EB Garamond', serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(138, 43, 226, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(212, 175, 55, 0.1) 0%, transparent 40%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            padding: 15px 0 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .title {
+            font-family: 'Cinzel', serif;
+            font-size: 3rem;
+            color: var(--gold);
+            margin-bottom: 8px;
+            letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            font-style: italic;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.4;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Контейнер карт */
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0 25px;
+            width: 100%;
+            position: relative;
+            min-height: 280px;
+        }
+
+        @media (max-width: 768px) {
+            .cards-container {
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cards-container {
+                gap: 8px;
+            }
+        }
+
+        /* Карта Таро - УВЕЛИЧЕНА */
+        .tarot-card {
+            width: 180px;
+            height: 300px;
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            .tarot-card {
+                width: 150px;
+                height: 250px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tarot-card {
+                width: 120px;
+                height: 200px;
+            }
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .tarot-card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        /* Стороны карты */
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Задняя сторона (рубашка) */
+        .card-back {
+            background: linear-gradient(135deg, #151029, #221b44);
+            border: 3px solid var(--gold);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card-back::before {
+            content: '';
+            position: absolute;
+            width: 70%;
+            height: 70%;
+            border: 2px solid rgba(212, 175, 55, 0.3);
+            border-radius: 8px;
+        }
+
+        .tarot-symbol {
+            font-size: 4rem;
+            color: rgba(212, 175, 55, 0.6);
+            text-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+            z-index: 2;
+        }
+
+        .card-position {
+            position: absolute;
+            bottom: 20px;
+            color: var(--gold);
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            z-index: 2;
+        }
+
+        /* Передняя сторона с рисунком */
+        .card-front {
+            background: linear-gradient(to bottom, #2a2352, #1c1738);
+            transform: rotateY(180deg);
+            border: 3px solid var(--gold);
+            padding: 15px 10px;
+        }
+
+        .card-illustration {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 8px currentColor);
+            min-height: 140px;
+        }
+
+        @media (max-width: 768px) {
+            .card-illustration {
+                font-size: 4rem;
+                min-height: 110px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-illustration {
+                font-size: 3rem;
+                min-height: 80px;
+                margin-bottom: 10px;
+            }
+        }
+
+        .card-name {
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 0 5px;
+            line-height: 1.3;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-shadow: 0 0 5px rgba(212, 175, 55, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .card-name {
+                font-size: 1rem;
+                min-height: 40px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-name {
+                font-size: 0.85rem;
+                min-height: 35px;
+            }
+        }
+
+        .card-type {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        /* Индикатор прогресса */
+        .progress-container {
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .progress-label {
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(212, 175, 55, 0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple), var(--gold));
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            margin-top: 8px;
+            color: var(--gold);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        /* Панель управления */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 25px;
+        }
+
+        .main-btn {
+            padding: 18px 20px;
+            background: linear-gradient(135deg, var(--purple), #6a0dad);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.3);
+            position: relative;
+            min-height: 85px;
+        }
+
+        .main-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(138, 43, 226, 0.4);
+        }
+
+        .main-btn:active:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        .main-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: 0 8px 20px rgba(138, 43, 226, 0.2) !important;
+            background: linear-gradient(135deg, #5a4a7a, #4a5a7a);
+        }
+
+        .main-btn.active {
+            background: linear-gradient(135deg, var(--success), #2E7D32);
+            box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .main-btn.active:hover:not(:disabled) {
+            box-shadow: 0 12px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-icon {
+            font-size: 1.8rem;
+        }
+
+        .btn-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .btn-hint {
+            font-size: 0.95rem;
+            font-weight: normal;
+            opacity: 0.9;
+            font-style: italic;
+            max-width: 90%;
+            line-height: 1.2;
+            margin-top: 3px;
+        }
+
+        .secondary-btns {
+            display: flex;
+            gap: 12px;
+        }
+
+        .secondary-btn {
+            flex: 1;
+            padding: 16px 12px;
+            background: rgba(26, 20, 46, 0.8);
+            color: var(--text-light);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 10px;
+            font-family: 'EB Garamond', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .secondary-btn:hover:not(:disabled) {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .secondary-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .secondary-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .secondary-btn.warning {
+            background: rgba(255, 152, 0, 0.1);
+            border-color: var(--warning);
+            color: #ffcc80;
+        }
+
+        .secondary-btn.warning:hover:not(:disabled) {
+            background: rgba(255, 152, 0, 0.2);
+            border-color: #ff9800;
+        }
+
+        /* Результаты */
+        .results {
+            width: 100%;
+            background: rgba(26, 20, 46, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            display: none;
+            animation: fadeIn 0.8s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+        }
+
+        .results-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.7rem;
+            color: var(--gold);
+        }
+
+        .close-results {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.3rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .close-results:hover {
+            background: rgba(212, 175, 55, 0.1);
+            color: var(--gold);
+        }
+
+        .reading-section {
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-family: 'Cinzel', serif;
+            color: var(--gold);
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 6px;
+            height: 22px;
+            background: var(--gold);
+            border-radius: 2px;
+        }
+
+        .section-text {
+            line-height: 1.6;
+            color: var(--text-light);
+            font-size: 1.15rem;
+            padding-left: 16px;
+            text-align: justify;
+        }
+
+        /* Футер */
+        .footer {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1rem;
+            padding-top: 15px;
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+            width: 100%;
+            max-width: 800px;
+            line-height: 1.5;
+        }
+
+        /* Инструкция */
+        .instruction {
+            text-align: center;
+            color: var(--text-muted);
+            margin: 15px 0;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            max-width: 600px;
+            padding: 0 10px;
+        }
+
+        /* Состояния карт */
+        .tarot-card.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .tarot-card.disabled .card-back {
+            border-color: rgba(212, 175, 55, 0.3);
+        }
+
+        /* Анимация переворота всех карт */
+        .flipping-all .card-inner {
+            transition: transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Анимация появления карт */
+        @keyframes cardAppear {
+            0% { opacity: 0; transform: translateY(30px) rotateY(10deg); }
+            100% { opacity: 1; transform: translateY(0) rotateY(0); }
+        }
+
+        .tarot-card {
+            animation: cardAppear 0.6s ease forwards;
+        }
+
+        .tarot-card:nth-child(1) { animation-delay: 0.1s; }
+        .tarot-card:nth-child(2) { animation-delay: 0.2s; }
+        .tarot-card:nth-child(3) { animation-delay: 0.3s; }
+        
+        /* Компактный интерфейс */
+        .compact-layout {
+            gap: 12px;
+        }
+        
+        /* Увеличенные шрифты для лучшей читаемости */
+        @media (max-width: 480px) {
+            .title {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .main-btn .btn-text {
+                font-size: 1.1rem;
+            }
+            
+            .main-btn .btn-hint {
+                font-size: 0.85rem;
+            }
+            
+            .secondary-btn {
+                font-size: 1rem;
+                padding: 14px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1 class="title">КАРТЫ ТАРО</h1>
+        <p class="subtitle">Расклад на прошлое, настоящее и будущее</p>
+    </div>
+
+    <div class="container">
+        <p class="instruction">Нажмите на карту, чтобы перевернуть её, или используйте кнопку "Перевернуть все" для мгновенного расклада</p>
+        
+        <div class="cards-container">
+            <!-- Карта 1: Прошлое -->
+            <div class="tarot-card" id="card1" data-position="Прошлое">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-illustration" id="illus1">✨</div>
+                        <div class="card-name" id="name1">Название карты</div>
+                        <div class="card-type" id="type1">Тип</div>
+                    </div>
+                    <div class="card-back">
+                        <div class="tarot-symbol">?</div>
+                        <div class="card-position">Прошлое</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Карта 2: Настоящее -->
+            <div class="tarot-card" id="card2" data-position="Настоящее">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-illustration" id="illus2">✨</div>
+                        <div class="card-name" id="name2">Название карты</div>
+                        <div class="card-type" id="type2">Тип</div>
+                    </div>
+                    <div class="card-back">
+                        <div class="tarot-symbol">?</div>
+                        <div class="card-position">Настоящее</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Карта 3: Будущее -->
+            <div class="tarot-card" id="card3" data-position="Будущее">
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div class="card-illustration" id="illus3">✨</div>
+                        <div class="card-name" id="name3">Название карты</div>
+                        <div class="card-type" id="type3">Тип</div>
+                    </div>
+                    <div class="card-back">
+                        <div class="tarot-symbol">?</div>
+                        <div class="card-position">Будущее</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Индикатор прогресса -->
+        <div class="progress-container">
+            <div class="progress-label">Прогресс расклада</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-text" id="progress-text">0 из 3 карт открыто</div>
+        </div>
+        
+        <div class="controls">
+            <button class="main-btn" id="show-reading" disabled>
+                <div class="btn-icon"><i class="fas fa-crystal-ball"></i></div>
+                <div class="btn-text">Показать расклад</div>
+                <div class="btn-hint" id="btn-hint">Откройте все 3 карты, чтобы показать расклад</div>
+            </button>
+            
+            <div class="secondary-btns">
+                <button class="secondary-btn warning" id="new-reading">
+                    <i class="fas fa-redo"></i>
+                    Новый расклад
+                </button>
+                <button class="secondary-btn" id="flip-all">
+                    <i class="fas fa-sync-alt"></i>
+                    Перевернуть все
+                </button>
+            </div>
+        </div>
+        
+        <div class="results" id="results">
+            <div class="results-header">
+                <h2 class="results-title">Ваш расклад</h2>
+                <button class="close-results" id="close-results">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="reading-section">
+                <h3 class="section-title">Прошлое</h3>
+                <p class="section-text" id="past-text">Интерпретация карты прошлого появится здесь</p>
+            </div>
+            
+            <div class="reading-section">
+                <h3 class="section-title">Настоящее</h3>
+                <p class="section-text" id="present-text">Интерпретация карты настоящего появится здесь</p>
+            </div>
+            
+            <div class="reading-section">
+                <h3 class="section-title">Будущее</h3>
+                <p class="section-text" id="future-text">Интерпретация карты будущего появится здесь</p>
+            </div>
+            
+            <div class="reading-section">
+                <h3 class="section-title">Общее значение</h3>
+                <p class="section-text" id="general-text">Общая интерпретация расклада появится здесь</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Карты Таро - инструмент для самопознания и рефлексии</p>
+            <p>Толкования носят рекомендательный характер</p>
+        </div>
+    </div>
+
+    <script>
+        // Полная колода Таро с уникальными рисунками
+        const tarotDeck = [
+            // СТАРШИЕ АРКАНЫ (22 карты)
+            { id: 0, name: "ШУТ", type: "Старший аркан", symbol: "🃏",
+              past: "В прошлом вы действовали интуитивно, иногда неосознанно. Этот период научил вас доверять внутреннему голосу.",
+              present: "Сейчас вы на пороге нового. Открытость миру - ваша сила, но сохраняйте бдительность.",
+              future: "В будущем ждут неожиданные возможности. Будьте готовы к спонтанным решениям." },
+            
+            { id: 1, name: "МАГ", type: "Старший аркан", symbol: "🧙",
+              past: "В прошлом вы освоили важные навыки. Этот опыт стал основой вашего роста.",
+              present: "Сейчас у вас есть все инструменты для успеха. Концентрация и воля - ваши союзники.",
+              future: "Вы создадите нечто значительное. Применяйте мастерство на практике." },
+            
+            { id: 2, name: "ЖРИЦА", type: "Старший аркан", symbol: "🔮",
+              past: "В прошлом вы часто следовали интуиции. Это развило вашу чувствительность.",
+              present: "Сейчас важна скрытая информация. Прислушивайтесь к внутренним подсказкам.",
+              future: "Вам откроются тайные знания. Интуиция станет вашим проводником." },
+            
+            { id: 3, name: "ИМПЕРАТРИЦА", type: "Старший аркан", symbol: "👑",
+              past: "В прошлом был период расцвета. Вы чувствовали связь с творчеством.",
+              present: "Сейчас время роста. Заботьтесь о проектов и близких.",
+              future: "Вас ждет период изобилия. Творчество принесет плоды." },
+            
+            { id: 4, name: "ИМПЕРАТОР", type: "Старший аркан", symbol: "🏛️",
+              past: "В прошлом вы устанавливали порядок. Этот опыт научил ответственности.",
+              present: "Сейчас важны лидерские качества. Четкость и дисциплина приведут к успеху.",
+              future: "Вы создадите прочную основу. Авторитет и организация принесут результаты." },
+            
+            { id: 5, name: "ИЕРОФАНТ", type: "Старший аркан", symbol: "📿",
+              past: "В прошлом вы искали мудрость в традициях. Это обогатило ваше понимание.",
+              present: "Сейчас вы либо ищете, либо даете духовное руководство.",
+              future: "Вы станете духовным проводником. Традиции помогут направлять других." },
+            
+            { id: 6, name: "ВЛЮБЛЕННЫЕ", type: "Старший аркан", symbol: "💑",
+              past: "В прошлом вы стояли перед важным выбором. Это научило ценить гармонию.",
+              present: "Сейчас перед вами судьбоносный выбор. Баланс сердца и разума важен.",
+              future: "Вас ждет решение, влияющее на жизнь. Правильный выбор принесет единство." },
+            
+            { id: 7, name: "КОЛЕСНИЦА", type: "Старший аркан", symbol: "🛡️",
+              past: "В прошлом вы преодолевали препятствия. Это закалило вашу волю.",
+              present: "Сейчас вы движетесь к цели. Контроль и баланс ведут к успеху.",
+              future: "Вас ждет заслуженная победа. Управление обстоятельствами принесет успех." },
+            
+            { id: 8, name: "СИЛА", type: "Старший аркан", symbol: "🦁",
+              past: "В прошлом вы проявляли храбрость. Это научило управлять эмоциями.",
+              present: "Сейчас у вас достаточно внутренней силы. Мужество и терпение - ваши активы.",
+              future: "Вы обретете контроль над страстями. Внутренняя сила поможет в испытаниях." },
+            
+            { id: 9, name: "ОТШЕЛЬНИК", type: "Старший аркан", symbol: "🧘",
+              past: "В прошлом вы искали ответы в одиночестве. Это дало важные прозрения.",
+              present: "Сейчас вам нужно время для размышлений. Мудрость приходит в тишине.",
+              future: "Период самоанализа откроет истины. Ясность осветит ваш путь." },
+            
+            { id: 10, name: "КОЛЕСО", type: "Старший аркан", symbol: "🔄",
+              past: "В прошлом вы пережили поворот судьбы. Это показало цикличность жизни.",
+              present: "Сейчас колесо судьбы поворачивается. Будьте готовы к переменам.",
+              future: "Вас ждет важный поворот. Примите изменения как часть цикла." },
+            
+            { id: 11, name: "СПРАВЕДЛИВОСТЬ", type: "Старший аркан", symbol: "⚖️",
+              past: "В прошлом вы сталкивались с последствиями. Это научило ответственности.",
+              present: "Сейчас важны взвешенные решения. Баланс и справедливость - ориентиры.",
+              future: "Ваши действия приведут к последствиям. Справедливость восторжествует." },
+            
+            { id: 12, name: "ПОВЕШЕННЫЙ", type: "Старший аркан", symbol: "🙏",
+              past: "В прошлом вы что-то отпускали. Это дало новое понимание.",
+              present: "Сейчас иногда нужно отпустить контроль. Это приведет к прозрению.",
+              future: "Вам предстоит что-то отпустить. Это откроет новую перспективу." },
+            
+            { id: 13, name: "СМЕРТЬ", type: "Старший аркан", symbol: "🦋",
+              past: "В прошлом вы пережили окончание этапа. Это было необходимо для роста.",
+              present: "Сейчас происходит трансформация. Старое уходит, давая место новому.",
+              future: "Вас ждет перерождение. Конец цикла станет началом нового пути." },
+            
+            { id: 14, name: "УМЕРЕННОСТЬ", type: "Старший аркан", symbol: "⚗️",
+              past: "В прошлом вы учились находить баланс. Это принесло гармонию.",
+              present: "Сейчас важны терпение и умеренность. Смешивая противоположности, создаете целое.",
+              future: "Вы обретете внутренний баланс. Исцеление произойдет через интеграцию." },
+            
+            { id: 15, name: "ДЬЯВОЛ", type: "Старший аркан", symbol: "😈",
+              past: "В прошлом вы сталкивались с искушениями. Это показало ваши слабости.",
+              present: "Сейчас вы можете чувствовать ограничения. Осознайте, что многие цепи - в сознании.",
+              future: "Вам предстоит столкнуться с искушениями. Это проверка способности освободиться." },
+            
+            { id: 16, name: "БАШНЯ", type: "Старший аркан", symbol: "⚡",
+              past: "В прошлом вы пережили крах структур. Это было шокирующе, но освободило.",
+              present: "Сейчас разрушается то, что не служит вам. Хотя больно, это необходимо.",
+              future: "Вас ждет потрясение, разрушающее ложные представления. Это приведет к пробуждению." },
+            
+            { id: 17, name: "ЗВЕЗДА", type: "Старший аркан", symbol: "⭐",
+              past: "После трудного периода вы нашли надежду. Этот свет вел вас.",
+              present: "Сейчас звезды благоволят вам. У вас есть вдохновение и вера.",
+              future: "Вас ждет период надежды. Духовное исцеление приведет к ясности." },
+            
+            { id: 18, name: "ЛУНА", type: "Старший аркан", symbol: "🌙",
+              past: "В прошлом вы сталкивались с обманом. Это научило различать иллюзии.",
+              present: "Сейчас не все так, как кажется. Страхи искажают восприятие.",
+              future: "Вам предстоит столкнуться со скрытыми аспектами. Это исцелит страхи." },
+            
+            { id: 19, name: "СОЛНЦЕ", type: "Старший аркан", symbol: "☀️",
+              past: "В прошлом был период счастья. Вы чувствовали прилив сил.",
+              present: "Сейчас солнце светит для вас. Успех и радость наполняют жизнь.",
+              future: "Вас ждет время радости и триумфа. Ваш свет привлечет возможности." },
+            
+            { id: 20, name: "СУД", type: "Старший аркан", symbol: "📯",
+              past: "В прошлом вы пережили внутреннее возрождение. Это был ответ на зов.",
+              present: "Сейчас вы слышите призыв к трансформации. Время подвести итоги.",
+              future: "Вас ждет глубокое возрождение. Отклик на зов приведет к обновлению." },
+            
+            { id: 21, name: "МИР", type: "Старший аркан", symbol: "🌍",
+              past: "В прошлом вы завершили важный цикл. Это принесло целостность.",
+              present: "Сейчас вы приближаетесь к завершению этапа. Видна полная картина.",
+              future: "Вас ждет успешное завершение. Вы обретете гармонию с собой и миром." }
+        ];
+
+        // Дополняем колоду до 78 карт
+        for (let i = 22; i < 78; i++) {
+            const suits = ["Жезлы", "Кубки", "Мечи", "Пентакли"];
+            const suit = suits[Math.floor(Math.random() * 4)];
+            const numbers = ["ТУЗ", "ДВОЙКА", "ТРОЙКА", "ЧЕТВЕРКА", "ПЯТЕРКА", "ШЕСТЕРКА", "СЕМЕРКА", "ВОСЬМЕРКА", "ДЕВЯТКА", "ДЕСЯТКА"];
+            const number = numbers[Math.floor(Math.random() * numbers.length)];
+            
+            const symbols = ["✨", "🌟", "💫", "🌠", "🔥", "💧", "🌪️", "🌱", "💎", "🏹", "🎯", "🗝️", "🕯️", "🌹", "🌀"];
+            const symbol = symbols[Math.floor(Math.random() * symbols.length)];
+            
+            tarotDeck.push({
+                id: i,
+                name: `${number} ${suit.toUpperCase()}`,
+                type: suit,
+                symbol: symbol,
+                past: "В прошлом вы сталкивались с ситуацией, которая требовала вашего внимания и реакции. Этот опыт сформировал часть вашего текущего мировоззрения.",
+                present: "Сейчас вы находитесь в точке, где ваши прошлые решения и внешние обстоятельства создали уникальную ситуацию. Ваше восприятие и реакции определят следующий шаг.",
+                future: "В будущем вы столкнетесь с развитием текущей ситуации. Ваши решения и реакции создадут новые возможности и вызовы, формируя следующий этап вашего пути."
+            });
+        }
+
+        // Состояние приложения
+        const state = {
+            selectedCards: [null, null, null],
+            flippedCards: [false, false, false],
+            isReadingShown: false,
+            deck: [...tarotDeck],
+            isFlippingAll: false,
+            isProcessActive: false
+        };
+
+        // DOM элементы
+        const cards = [
+            document.getElementById('card1'),
+            document.getElementById('card2'),
+            document.getElementById('card3')
+        ];
+        
+        const cardNames = [
+            document.getElementById('name1'),
+            document.getElementById('name2'),
+            document.getElementById('name3')
+        ];
+        
+        const cardTypes = [
+            document.getElementById('type1'),
+            document.getElementById('type2'),
+            document.getElementById('type3')
+        ];
+        
+        const cardSymbols = [
+            document.getElementById('illus1'),
+            document.getElementById('illus2'),
+            document.getElementById('illus3')
+        ];
+        
+        const showReadingBtn = document.getElementById('show-reading');
+        const newReadingBtn = document.getElementById('new-reading');
+        const flipAllBtn = document.getElementById('flip-all');
+        const closeResultsBtn = document.getElementById('close-results');
+        const resultsPanel = document.getElementById('results');
+        const progressFill = document.getElementById('progress-fill');
+        const progressText = document.getElementById('progress-text');
+        const btnHint = document.getElementById('btn-hint');
+        
+        const pastText = document.getElementById('past-text');
+        const presentText = document.getElementById('present-text');
+        const futureText = document.getElementById('future-text');
+        const generalText = document.getElementById('general-text');
+
+        // Инициализация
+        function init() {
+            setupEventListeners();
+            resetReading();
+            
+            // Анимация появления
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px) rotateY(10deg)';
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0) rotateY(0)';
+                }, 100 + index * 150);
+            });
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            // Клики по картам
+            cards.forEach((card, index) => {
+                card.addEventListener('click', () => {
+                    if (!state.isProcessActive && !state.isReadingShown) {
+                        handleCardClick(index);
+                    }
+                });
+                
+                // Свайп для мобильных устройств
+                let touchStart = 0;
+                card.addEventListener('touchstart', (e) => {
+                    if (state.isProcessActive || state.isReadingShown) return;
+                    touchStart = e.touches[0].clientX;
+                }, { passive: true });
+                
+                card.addEventListener('touchend', (e) => {
+                    if (state.isProcessActive || state.isReadingShown) return;
+                    const touchEnd = e.changedTouches[0].clientX;
+                    if (Math.abs(touchEnd - touchStart) > 30) {
+                        handleCardClick(index);
+                    }
+                }, { passive: true });
+            });
+
+            // Кнопки
+            showReadingBtn.addEventListener('click', showReading);
+            newReadingBtn.addEventListener('click', resetReading);
+            flipAllBtn.addEventListener('click', flipAllCards);
+            closeResultsBtn.addEventListener('click', () => {
+                resultsPanel.classList.remove('show');
+            });
+        }
+
+        // Обработка клика по карте
+        function handleCardClick(cardIndex) {
+            // Если процесс уже активен, не обрабатываем клик
+            if (state.isProcessActive) return;
+            
+            // Если расклад уже показан, не обрабатываем клик
+            if (state.isReadingShown) return;
+            
+            // Если карта уже перевернута, не обрабатываем клик
+            if (state.flippedCards[cardIndex]) return;
+            
+            // Устанавливаем флаг активного процесса
+            state.isProcessActive = true;
+            
+            // Переворачиваем карту
+            flipCard(cardIndex);
+            
+            // Выбираем случайную карту
+            if (state.selectedCards[cardIndex] === null) {
+                selectRandomCard(cardIndex);
+            }
+            
+            // Обновляем прогресс
+            updateProgress();
+            
+            // Обновляем подсказку на кнопке
+            updateButtonHint();
+            
+            // Вибрация (если поддерживается)
+            if (navigator.vibrate) navigator.vibrate(30);
+            
+            // Снимаем флаг активного процесса через небольшую задержку
+            setTimeout(() => {
+                state.isProcessActive = false;
+                // После снятия флага проверяем состояние кнопки
+                checkAllCardsFlipped();
+            }, 500);
+        }
+
+        // Переворот одной карты
+        function flipCard(cardIndex) {
+            const card = cards[cardIndex];
+            card.classList.add('flipped');
+            state.flippedCards[cardIndex] = true;
+            
+            // Анимация
+            card.querySelector('.card-inner').style.transform = 'rotateY(180deg)';
+        }
+
+        // Выбор случайной карты
+        function selectRandomCard(cardIndex) {
+            // Фильтруем колоду, исключая уже выбранные карты
+            const availableCards = state.deck.filter(card => 
+                !state.selectedCards.includes(card)
+            );
+            
+            if (availableCards.length === 0) return;
+            
+            const randomIndex = Math.floor(Math.random() * availableCards.length);
+            const selectedCard = availableCards[randomIndex];
+            
+            // Сохраняем выбранную карту
+            state.selectedCards[cardIndex] = selectedCard;
+            
+            // Обновляем отображение
+            updateCardDisplay(cardIndex, selectedCard);
+        }
+
+        // Обновление отображения карты
+        function updateCardDisplay(cardIndex, cardData) {
+            cardSymbols[cardIndex].textContent = cardData.symbol;
+            cardNames[cardIndex].textContent = cardData.name;
+            cardTypes[cardIndex].textContent = cardData.type;
+        }
+
+        // Обновление прогресса
+        function updateProgress() {
+            const flippedCount = state.flippedCards.filter(flipped => flipped).length;
+            const selectedCount = state.selectedCards.filter(card => card !== null).length;
+            const progressPercent = (flippedCount / 3) * 100;
+            
+            progressFill.style.width = `${progressPercent}%`;
+            progressText.textContent = `${flippedCount} из 3 карт открыто`;
+        }
+
+        // Обновление подсказки на кнопке
+        function updateButtonHint() {
+            const flippedCount = state.flippedCards.filter(flipped => flipped).length;
+            
+            if (flippedCount === 0) {
+                btnHint.textContent = "Откройте все 3 карты, чтобы показать расклад";
+            } else if (flippedCount === 1) {
+                btnHint.textContent = "Открыта 1 из 3 карт. Откройте ещё 2 карты";
+            } else if (flippedCount === 2) {
+                btnHint.textContent = "Открыты 2 из 3 карт. Откройте последнюю карту";
+            } else if (flippedCount === 3) {
+                btnHint.textContent = "Все карты открыты! Нажмите, чтобы увидеть расклад";
+            }
+        }
+
+        // Проверка, все ли карты перевернуты и выбраны
+        function checkAllCardsFlipped() {
+            const allFlipped = state.flippedCards.every(flipped => flipped);
+            const allSelected = state.selectedCards.every(card => card !== null);
+            
+            console.log("Проверка состояния карт:", {
+                flippedCards: state.flippedCards,
+                selectedCards: state.selectedCards,
+                allFlipped: allFlipped,
+                allSelected: allSelected,
+                isReadingShown: state.isReadingShown
+            });
+            
+            if (allFlipped && allSelected && !state.isReadingShown) {
+                // Активируем кнопку "Показать расклад"
+                showReadingBtn.disabled = false;
+                showReadingBtn.classList.add('active');
+                
+                // Обновляем подсказку
+                btnHint.textContent = "Все карты открыты! Нажмите, чтобы увидеть расклад";
+                
+                console.log("✅ Все карты открыты! Кнопка активирована.");
+            } else {
+                console.log("❌ Не все карты открыты или расклад уже показан");
+                console.log(" - Все ли перевернуты:", allFlipped);
+                console.log(" - Все ли выбраны:", allSelected);
+                console.log(" - Расклад показан:", state.isReadingShown);
+            }
+        }
+
+        // Показать расклад
+        function showReading() {
+            console.log("Показать расклад нажато");
+            console.log("Текущее состояние:", {
+                selectedCards: state.selectedCards.map(c => c ? c.name : null),
+                flippedCards: state.flippedCards,
+                isReadingShown: state.isReadingShown
+            });
+            
+            // Проверяем, все ли карты выбраны и перевернуты
+            if (!state.selectedCards.every(card => card !== null)) {
+                console.log("Ошибка: Не все карты выбраны");
+                alert('Пожалуйста, сначала откройте все три карты');
+                return;
+            }
+            
+            if (!state.flippedCards.every(flipped => flipped)) {
+                console.log("Ошибка: Не все карты перевернуты");
+                alert('Пожалуйста, сначала переверните все три карты');
+                return;
+            }
+            
+            // Если расклад уже показан, не показываем снова
+            if (state.isReadingShown) {
+                console.log("Расклад уже показан, просто открываем панель");
+                resultsPanel.classList.add('show');
+                return;
+            }
+            
+            // Устанавливаем флаг активного процесса
+            state.isProcessActive = true;
+            
+            console.log("Обновляем тексты расклада");
+            
+            // Обновляем тексты
+            pastText.textContent = state.selectedCards[0].past;
+            presentText.textContent = state.selectedCards[1].present;
+            futureText.textContent = state.selectedCards[2].future;
+            
+            // Генерируем общее толкование
+            generateGeneralReading();
+            
+            // Показываем панель результатов
+            resultsPanel.classList.add('show');
+            state.isReadingShown = true;
+            
+            // Обновляем подсказку на кнопке
+            btnHint.textContent = "Расклад показан";
+            
+            // Деактивируем кнопку "Показать расклад"
+            showReadingBtn.disabled = true;
+            showReadingBtn.classList.remove('active');
+            
+            // Деактивируем карты
+            cards.forEach(card => {
+                card.classList.add('disabled');
+            });
+            
+            // Прокрутка к результатам на мобильных устройствах
+            if (window.innerWidth < 768) {
+                setTimeout(() => {
+                    resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 300);
+            }
+            
+            // Вибрация
+            if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            
+            // Снимаем флаг активного процесса
+            setTimeout(() => {
+                state.isProcessActive = false;
+            }, 1000);
+            
+            console.log("✅ Расклад успешно показан");
+        }
+
+        // Генерация общего толкования
+        function generateGeneralReading() {
+            const cards = state.selectedCards;
+            const names = cards.map(card => card.name.toLowerCase());
+            
+            const interpretations = [
+                `Расклад показывает путь от ${names[0]} через ${names[1]} к ${names[2]}. Прошлый опыт подготовил вас к текущей ситуации, а будущее обещает развитие. Обратите внимание на связь между этими картами - они рассказывают вашу историю.`,
+                `Комбинация ${names[0]}, ${names[1]} и ${names[2]} создает уникальную динамику. Прошлое влияет на настоящее, а настоящее формирует будущее. Каждая карта - этап вашей трансформации.`,
+                `Три карты: ${names[0]} (прошлое), ${names[1]} (настоящее), ${names[2]} (будущее) - образуют целостную картину. Проанализируйте, как энергии этих карт взаимодействуют в вашей жизни.`,
+                `Ваш расклад от ${names[0]} к ${names[2]} через ${names[1]} показывает эволюцию ситуации. Прошлые решения создали основу, текущие выборы определяют направление, а будущее открывает потенциал.`
+            ];
+            
+            const randomIndex = Math.floor(Math.random() * interpretations.length);
+            generalText.textContent = interpretations[randomIndex];
+        }
+
+        // Перевернуть все карты
+        function flipAllCards() {
+            console.log("Перевернуть все нажато");
+            
+            // Если процесс уже активен, не обрабатываем клик
+            if (state.isProcessActive) return;
+            
+            // Если расклад уже показан, не обрабатываем клик
+            if (state.isReadingShown) return;
+            
+            // Устанавливаем флаги
+            state.isProcessActive = true;
+            state.isFlippingAll = true;
+            
+            // Деактивируем кнопки
+            flipAllBtn.disabled = true;
+            showReadingBtn.disabled = true;
+            
+            // Обновляем подсказку
+            btnHint.textContent = "Идёт переворот всех карт...";
+            
+            // Добавляем класс для анимации
+            document.querySelector('.cards-container').classList.add('flipping-all');
+            
+            // Сначала выбираем все карты (если еще не выбраны)
+            for (let i = 0; i < 3; i++) {
+                if (state.selectedCards[i] === null) {
+                    selectRandomCard(i);
+                }
+            }
+            
+            // Затем переворачиваем все карты по очереди с задержкой
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    if (!state.flippedCards[index]) {
+                        card.classList.add('flipped');
+                        state.flippedCards[index] = true;
+                        
+                        // Усиленная анимация для переворота
+                        const inner = card.querySelector('.card-inner');
+                        inner.style.transform = 'rotateY(180deg) scale(1.05)';
+                        setTimeout(() => {
+                            inner.style.transform = 'rotateY(180deg) scale(1)';
+                        }, 150);
+                        
+                        // Обновляем прогресс после каждого переворота
+                        updateProgress();
+                        updateButtonHint();
+                    }
+                }, index * 400); // Задержка для последовательного переворота
+            });
+            
+            // После переворота всех карт показываем расклад
+            setTimeout(() => {
+                console.log("Все карты перевернуты, показываем расклад");
+                
+                // Снимаем класс анимации
+                document.querySelector('.cards-container').classList.remove('flipping-all');
+                
+                // Проверяем состояние карт
+                checkAllCardsFlipped();
+                
+                // Показываем расклад
+                showReading();
+                
+                // Снимаем флаги и активируем кнопку "Новый расклад"
+                state.isProcessActive = false;
+                state.isFlippingAll = false;
+                flipAllBtn.disabled = false;
+                
+            }, 1500); // Общее время анимации (3 карты * 400мс + запас)
+            
+            // Вибрация
+            if (navigator.vibrate) navigator.vibrate([50, 100, 50, 100, 50]);
+        }
+
+        // Сброс расклада
+        function resetReading() {
+            console.log("Новый расклад нажато");
+            
+            // Если процесс уже активен, не обрабатываем клик
+            if (state.isProcessActive) return;
+            
+            // Устанавливаем флаг активного процесса
+            state.isProcessActive = true;
+            
+            // Сбрасываем состояние
+            state.selectedCards = [null, null, null];
+            state.flippedCards = [false, false, false];
+            state.isReadingShown = false;
+            state.deck = [...tarotDeck];
+            state.isFlippingAll = false;
+            
+            // Сбрасываем отображение карт
+            cards.forEach((card, index) => {
+                card.classList.remove('flipped');
+                card.classList.remove('disabled');
+                const inner = card.querySelector('.card-inner');
+                inner.style.transform = 'rotateY(0deg)';
+                inner.style.transition = 'transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                
+                cardSymbols[index].textContent = '✨';
+                cardNames[index].textContent = 'Название карты';
+                cardTypes[index].textContent = 'Тип';
+            });
+            
+            // Сбрасываем кнопки
+            showReadingBtn.disabled = true;
+            showReadingBtn.classList.remove('active');
+            flipAllBtn.disabled = false;
+            
+            // Сбрасываем прогресс
+            progressFill.style.width = '0%';
+            progressText.textContent = '0 из 3 карт открыто';
+            
+            // Сбрасываем подсказку на кнопке
+            btnHint.textContent = "Откройте все 3 карты, чтобы показать расклад";
+            
+            // Сбрасываем тексты расклада
+            pastText.textContent = 'Интерпретация карты прошлого появится здесь';
+            presentText.textContent = 'Интерпретация карты настоящего появится здесь';
+            futureText.textContent = 'Интерпретация карты будущего появится здесь';
+            generalText.textContent = 'Общая интерпретация расклада появится здесь';
+            
+            // Скрываем результаты
+            resultsPanel.classList.remove('show');
+            
+            // Прокрутка к началу
+            if (window.innerWidth < 768) {
+                setTimeout(() => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }, 100);
+            }
+            
+            // Вибрация
+            if (navigator.vibrate) navigator.vibrate(100);
+            
+            // Анимация сброса
+            cards.forEach((card, index) => {
+                card.style.animation = 'none';
+                setTimeout(() => {
+                    card.style.animation = `cardAppear 0.6s ease ${index * 0.1}s forwards`;
+                }, 10);
+            });
+            
+            // Снимаем флаг активного процесса
+            setTimeout(() => {
+                state.isProcessActive = false;
+            }, 1000);
+            
+            console.log("✅ Расклад сброшен, готов к новому");
+        }
+
+        // Запуск приложения
+        window.addEventListener('DOMContentLoaded', init);
+        
+        // Предотвращение контекстного меню на мобильных
+        document.addEventListener('contextmenu', (e) => {
+            if (window.innerWidth < 768) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>
